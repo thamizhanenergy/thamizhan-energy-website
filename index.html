@@ -1,295 +1,173 @@
 <!DOCTYPE html>
-<html lang="ta" id="htmlRoot">
+<html lang="ta">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>தமிழன் எனர்ஜி சிஸ்டம்ஸ் | Thamizhan Energy Systems</title>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-    <link rel="manifest" href="manifest.json">
-
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background-color: #f4f7f6; color: #333; line-height: 1.6; overflow-x: hidden; }
-        a { text-decoration: none; color: inherit; transition: 0.3s; }
-        
-        /* Clean White Header Section */
-        header { 
-            background: #ffffff; 
-            color: #0f2027; 
-            padding: 10px 15px; 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            position: sticky; 
-            top: 0; 
-            z-index: 1000; 
-            box-shadow: 0 2px 10px rgba(0,0,0,0.06);
-            border-bottom: 1px solid #eaeaea;
-        }
-        .brand-section { display: flex; align-items: center; gap: 10px; }
-        .logo-img { height: 42px; width: auto; object-fit: contain; }
-        
-        .brand-title h1 { 
-            font-size: 15px; 
-            color: #0f2027; 
-            font-weight: 700; 
-            letter-spacing: 0.3px;
-            margin-bottom: 1px;
-        }
-        .brand-tagline { 
-            font-size: 9px; 
-            font-weight: 600; 
-            color: #555;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            white-space: nowrap;
-        }
-
-        .menu-btn { 
-            background: transparent; 
-            border: none; 
-            color: #0f2027; 
-            cursor: pointer; 
-            font-size: 20px;
-            padding: 5px;
-        }
-
-        .sidebar-menu { position: fixed; top: 0; left: -300px; width: 280px; height: 100%; background: #fff; box-shadow: 5px 0 15px rgba(0,0,0,0.2); z-index: 3000; transition: 0.3s ease-in-out; padding: 20px; overflow-y: auto; color: #333; }
-        .sidebar-menu.active { left: 0; }
-        .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
-        .sidebar-header h3 { font-size: 16px; color: #0f2027; }
-        .sidebar-close { font-size: 24px; cursor: pointer; color: #666; background: none; border: none; }
-        .sidebar-links { list-style: none; }
-        .sidebar-links li { margin-bottom: 12px; }
-        .sidebar-links a { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: none; font-size: 14px; font-weight: 600; color: #333; text-decoration: none; padding: 10px; border-radius: 6px; transition: 0.2s; }
-        .sidebar-links a:hover { background: #f0f2f5; color: #00ff88; }
-        
-        .lang-sidebar-btn {
-            background: #0f2027;
-            color: #00ff88;
-            border: 2px solid #00ff88;
-            padding: 10px;
-            border-radius: 6px;
-            font-weight: 700;
-            font-size: 14px;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 15px;
-            transition: 0.3s;
-        }
-        .lang-sidebar-btn:hover { background: #00ff88; color: #0f2027; }
-
-        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); display: none; z-index: 2500; }
-        .overlay.active { display: block; }
-
-        /* Slider Box */
-        .hero-wrapper {
-            max-width: 1100px;
-            margin: 25px auto;
-            padding: 0 15px;
-            text-align: center;
-        }
-
-        .hero-slider-box {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 1674 / 939; 
-            background: #000;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
-        }
-
-        .slider-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-        }
-
-        .slide {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            transition: opacity 1s ease-in-out;
-            background-size: contain; 
-            background-repeat: no-repeat;
-            background-position: center center;
-            background-color: #f4f7f6;
-        }
-
-        .slide.active {
-            opacity: 1;
-        }
-
-        .button-container {
-            margin-top: 18px;
-        }
-
-        .btn { 
-            background: #0f2027; 
-            color: #00ff88; 
-            padding: 12px 32px; 
-            border-radius: 30px; 
-            font-weight: 700; 
-            font-size: 14px; 
-            text-transform: uppercase; 
-            display: inline-block;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            transition: 0.3s;
-            border: 2px solid #00ff88;
-        }
-        .btn:hover { background: #00ff88; color: #0f2027; transform: translateY(-2px); }
-
-        /* Products Section */
-        .products-section { padding: 40px 20px; max-width: 1100px; margin: 0 auto; text-align: center; }
-        .section-title { font-size: 24px; color: #0f2027; margin-bottom: 8px; }
-        .section-desc { color: #666; margin-bottom: 25px; font-size: 13px; }
-
-        .specs-image-box { background: white; padding: 15px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); margin-top: 15px; }
-        .specs-img { width: 100%; height: auto; border-radius: 8px; display: block; }
-
-        /* Future Devices Section */
-        .future-section { background: #0f2027; color: #fff; padding: 40px 20px; text-align: center; margin-top: 40px; }
-        .future-section h2 { color: #fff; font-size: 24px; margin-bottom: 8px; }
-        .future-image-box { max-width: 1000px; margin: 20px auto 0 auto; background: #182830; padding: 15px; border-radius: 12px; }
-        .future-img { width: 100%; height: auto; border-radius: 8px; display: block; }
-
-        /* Footer */
-        footer { background: #0c1a1f; color: #aaa; padding: 25px; text-align: center; font-size: 12px; }
-
-        /* Mobile Adjustments */
-        @media (max-width: 480px) {
-            header { padding: 8px 12px; }
-            .logo-img { height: 35px; }
-            .brand-title h1 { font-size: 12px; }
-            .brand-tagline { font-size: 7px; letter-spacing: 0.2px; }
-            .menu-btn { font-size: 18px; }
-            .section-title { font-size: 20px; }
-            .section-desc { font-size: 12px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thamizhi | Thamizhan Energy Systems, Pollachi</title>
+<meta name="description" content="Thamizhi: Water Level Controllers, 3D printed models, IoT devices and LFP power products from Pollachi.">
+<link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--ink:#0b2a3b;--water:#1277a8;--green:#1f8a5b;--sun:#f2b705;--bg:#f4f8fa;--card:#fff;--line:#d8e4ea}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font-family:'Mukta Malar',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+html[lang=ta] .en,html[lang=en] .ta{display:none}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:1040px;margin:auto;padding:0 18px}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;min-height:64px}
+.bar img{height:40px}
+.brand{flex:1;line-height:1.2}
+.brand b{font-size:21px;display:block}
+.brand small{font-size:12px;color:#546b78}
+button{font:inherit;cursor:pointer;background:none;border:1.5px solid var(--ink);color:var(--ink);border-radius:6px;padding:4px 12px}
+nav{display:none;border-top:1px solid var(--line);padding:6px 0}
+nav.open{display:block}
+nav a{display:block;padding:9px 0;font-weight:500}
+.hero{background:var(--ink);color:#fff;padding:44px 0;position:relative;overflow:hidden}
+.hero h1{font-size:clamp(30px,7vw,52px);line-height:1.25;font-weight:800;max-width:15em}
+.hero p{margin:14px 0 24px;max-width:34em;color:#cfe3ee}
+.btn{display:inline-block;padding:11px 22px;border-radius:8px;font-weight:700;margin:0 8px 10px 0;background:var(--sun);color:var(--ink)}
+.btn.alt{background:transparent;color:#fff;border:1.5px solid #fff}
+.water{height:14px;background:linear-gradient(90deg,var(--water) 70%,var(--line) 70%)}
+section{padding:44px 0}
+h2{font-size:28px;line-height:1.3;margin-bottom:16px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.item{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--green);border-radius:10px;padding:18px}
+.item h3{font-size:20px;line-height:1.35}
+.item a{color:var(--water);font-weight:700}
+.status{font-weight:700;color:var(--green);font-size:14px}
+.soon{border-top-color:var(--sun)}
+.soon .status{color:#8a6500}
+.slider{position:relative;aspect-ratio:1674/939;margin-top:28px}
+.slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 1s}
+.slider img.on{opacity:1}
+.pic{margin-top:18px;border-radius:10px;width:100%}
+.iot{background:#e2eff5}
+footer{background:var(--ink);color:#cfe3ee;padding:36px 0}
+footer a{text-decoration:underline}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.slider img{transition:none}}
+</style>
 </head>
 <body>
 
-    <header>
-        <div class="brand-section">
-            <button type="button" class="menu-btn" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
-            <img src="1.png" alt="Logo" class="logo-img">
-            <div class="brand-title">
-                <h1 data-ta="தமிழன் எனர்ஜி சிஸ்டம்ஸ்" data-en="Thamizhan Energy Systems">Thamizhan Energy Systems</h1>
-                <div class="brand-tagline">The name of quality, The pride of Automation</div>
-            </div>
-        </div>
-    </header>
-
-    <div class="sidebar-menu" id="sidebarMenu">
-        <div class="sidebar-header">
-            <h3 data-ta="மெனு பார்" data-en="Menu Bar">மெனு பார்</h3>
-            <button class="sidebar-close" onclick="toggleSidebar()">&times;</button>
-        </div>
-        <ul class="sidebar-links">
-            <li><a href="index.html"><i class="fas fa-home"></i> <span data-ta="🏠 முகப்பு" data-en="🏠 Home">🏠 முகப்பு</span></a></li>
-            <li><a href="shop.html"><i class="fas fa-store"></i> <span data-ta="🛒 ஆன்லைன் ஸ்டோர் (Shop)" data-en="🛒 Online Store (Shop)">ஆன்லைன் ஸ்டோர் (Shop)</span></a></li>
-            <li><a href="my-devices.html"><i class="fas fa-network-wired"></i> <span data-ta="🌐 IoT டேஷ்போர்டு" data-en="🌐 IoT Dashboard">🌐 IoT டேஷ்போர்டு</span></a></li>
-            <li><a href="career.html"><i class="fas fa-briefcase"></i> <span data-ta="📄 வேலைவாய்ப்பு (Career)" data-en="📄 Career">வேலைவாய்ப்பு (Career)</span></a></li>
-            <li><a href="contact.html"><i class="fas fa-envelope"></i> <span data-ta="📞 தொடர்புக்கு" data-en="📞 Contact">📞 தொடர்புக்கு</span></a></li>
-            <li><a href="aboutus.html"><i class="fas fa-info-circle"></i> <span data-ta="ℹ️ எங்களைப் பற்றி" data-en="ℹ️ About Us">ℹ️ எங்களைப் பற்றி</span></a></li>
-            <li><button class="lang-sidebar-btn" id="langSidebarBtn" onclick="toggleLanguage()">English</button></li>
-        </ul>
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <img src="1.png" alt="Thamizhi logo" onerror="this.remove()">
+      <div class="brand"><b>Thamizhi</b><small>Thamizhan Energy Systems</small></div>
+      <button id="langBtn" type="button">English</button>
+      <button id="menuBtn" type="button" aria-label="Menu" aria-expanded="false">☰</button>
     </div>
-    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <nav id="menu">
+      <a href="index.html"><span class="ta">முகப்பு</span><span class="en">Home</span></a>
+      <a href="shop.html"><span class="ta">ஆன்லைன் ஸ்டோர்</span><span class="en">Online Store</span></a>
+      <a href="my-devices.html"><span class="ta">IoT டேஷ்போர்டு</span><span class="en">IoT Dashboard</span></a>
+      <a href="career.html"><span class="ta">வேலைவாய்ப்பு</span><span class="en">Career</span></a>
+      <a href="contact.html"><span class="ta">தொடர்புக்கு</span><span class="en">Contact</span></a>
+      <a href="aboutus.html"><span class="ta">எங்களைப் பற்றி</span><span class="en">About Us</span></a>
+    </nav>
+  </div>
+</header>
 
-    <div class="hero-wrapper" id="home">
-        <div class="hero-slider-box">
-            <div class="slider-container" id="sliderContainer">
-                <div class="slide active" style="background-image: url('Slide1.png');"></div>
-                <div class="slide" style="background-image: url('Slide2.png');"></div>
-                <div class="slide" style="background-image: url('Slide3.png');"></div>
-            </div>
-        </div>
-        <div class="button-container">
-            <a href="shop.html" class="btn" data-ta="எங்கள் தயாரிப்புகள்" data-en="Our Products">எங்கள் தயாரிப்புகள்</a>
-        </div>
+<div class="hero">
+  <div class="wrap">
+    <h1><span class="ta">தண்ணீர் முதல் மின்சாரம் வரை, நம்ம ஊரிலேயே உருவாகும் எலக்ட்ரானிக்ஸ்</span><span class="en">From water to power, electronics made in our home town</span></h1>
+    <p><span class="ta">பொள்ளாச்சியிலிருந்து Water Level Controller, 3D மாடல்கள், IoT மற்றும் பவர் சாதனங்கள்.</span><span class="en">Water level controllers, 3D models, IoT and power devices from Pollachi.</span></p>
+    <a class="btn" href="shop.html"><span class="ta">தயாரிப்புகளை வாங்க</span><span class="en">Shop products</span></a>
+    <a class="btn alt" href="https://wa.me/918903008906"><span class="ta">WhatsApp-ல் கேளுங்கள்</span><span class="en">Ask on WhatsApp</span></a>
+    <div class="slider">
+      <img class="on" src="Slide1.png" alt="" onerror="this.remove()">
+      <img src="Slide2.png" alt="" onerror="this.remove()">
+      <img src="Slide3.png" alt="" onerror="this.remove()">
+    </div>
+  </div>
+</div>
+<div class="water"></div>
+
+<section id="products">
+  <div class="wrap">
+    <h2><span class="ta">இப்போது விற்பனையில்</span><span class="en">Available now</span></h2>
+    <div class="grid">
+      <div class="item">
+        <span class="status"><span class="ta">கிடைக்கிறது</span><span class="en">In stock</span></span>
+        <h3>Water Level Controller</h3>
+        <p><span class="ta">தொட்டி நிரம்பி வழிவதைத் தடுத்து, மோட்டாரைத் தானாக இயக்கும்.</span><span class="en">Runs the motor automatically and prevents tank overflow.</span></p>
+        <a href="#specs"><span class="ta">விவரங்கள் பார்க்க</span><span class="en">See specifications</span></a>
+      </div>
+      <div class="item">
+        <span class="status"><span class="ta">கிடைக்கிறது</span><span class="en">In stock</span></span>
+        <h3><span class="ta">3D பிரிண்டிங் மாடல்கள்</span><span class="en">3D printed models</span></h3>
+        <p><span class="ta">எலக்ட்ரானிக் சாதனங்களுக்கான பெட்டிகள் மற்றும் மாடல்கள்.</span><span class="en">Enclosures and models for electronic devices.</span></p>
+        <a href="shop.html"><span class="ta">ஸ்டோரில் பார்க்க</span><span class="en">View in store</span></a>
+      </div>
     </div>
 
-    <section class="products-section" id="products">
-        <h2 class="section-title" data-ta="தொழில்நுட்ப விவரங்கள் (Specifications Overview)" data-en="Specifications Overview">தொழில்நுட்ப விவரங்கள் (Specifications Overview)</h2>
-        <p class="section-desc" data-ta="எங்கள் வாட்டர் லெவல் கண்ட்ரோலர் சாதனத்தின் முழுமையான தொழில்நுட்ப விவரங்கள்." data-en="Complete technical specifications of our water level controller device.">எங்கள் வாட்டர் லெவல் கண்ட்ரோலர் சாதனத்தின் முழுமையான தொழில்நுட்ப விவரங்கள்.</p>
-        
-        <div class="specs-image-box">
-            <img src="3.png" alt="Water Level Controller Specifications" class="specs-img">
-        </div>
-    </section>
+    <h2 style="margin-top:36px"><span class="ta">விரைவில்</span><span class="en">Coming soon</span></h2>
+    <div class="grid">
+      <div class="item soon"><span class="status"><span class="ta">விரைவில்</span><span class="en">Coming soon</span></span><h3>WiFi Water Level Controller</h3><p><span class="ta">WiFi மாடல், Solar வசதியுடன் கூடிய மாடல்.</span><span class="en">A WiFi model and a WiFi model with solar.</span></p></div>
+      <div class="item soon"><span class="status"><span class="ta">விரைவில்</span><span class="en">Coming soon</span></span><h3>CCTV LFP Inverter</h3><p><span class="ta">உள்ளமைந்த LFP பேட்டரியுடன் CCTV பேக்கப்.</span><span class="en">CCTV backup with a built-in LFP battery.</span></p></div>
+      <div class="item soon"><span class="status"><span class="ta">விரைவில்</span><span class="en">Coming soon</span></span><h3>Home LFP Inverter</h3><p><span class="ta">வீட்டிற்கான உள்ளமைந்த LFP பேட்டரி இன்வெர்ட்டர்.</span><span class="en">Home inverter with a built-in LFP battery.</span></p></div>
+      <div class="item soon"><span class="status"><span class="ta">விரைவில்</span><span class="en">Coming soon</span></span><h3>Power Bank</h3><p><span class="ta">பயணத்திலும் சார்ஜ் செய்ய.</span><span class="en">Charging on the go.</span></p></div>
+    </div>
+    <img class="pic" src="2.png" alt="Upcoming devices" onerror="this.remove()">
+  </div>
+</section>
 
-    <section class="future-section" id="future">
-        <h2 data-ta="எதிர்கால எலக்ட்ரானிக்ஸ் மற்றும் பவர் சாதனங்கள்" data-en="Future Electronics & Power Devices">எதிர்கால எலக்ட்ரானிக்ஸ் மற்றும் பவர் சாதனங்கள்</h2>
-        <p data-ta="தமிழன் எனர்ஜி பிரைவேட் லிமிடெட் மூலம் விரைவில் வரவுள்ள நவீன எலக்ட்ரானிக் டிவைஸ்கள்." data-en="Modern electronic devices coming soon from Thamizhan Energy Pvt Ltd.">தமிழன் எனர்ஜி பிரைவேட் லிமிடெட் மூலம் விரைவில் வரவுள்ள நவீன எலக்ட்ரானிக் டிவைஸ்கள்.</p>
-        
-        <div class="future-image-box">
-            <img src="2.png" alt="Future Electronic Devices" class="future-img">
-        </div>
-    </section>
+<section class="iot">
+  <div class="wrap">
+    <h2><span class="ta">IoT சாதனங்கள்</span><span class="en">IoT devices</span></h2>
+    <p><span class="ta">உங்கள் சாதனங்களை இணையம் வழியாகக் கண்காணிக்கவும் இயக்கவும் IoT டேஷ்போர்டு.</span><span class="en">Monitor and control your devices online from the IoT dashboard.</span></p>
+    <p style="margin-top:14px"><a class="btn" href="my-devices.html"><span class="ta">டேஷ்போர்டைத் திறக்க</span><span class="en">Open dashboard</span></a></p>
+  </div>
+</section>
 
-    <footer>
-        <p data-ta="&copy; 2026 தமிழன் எனர்ஜி சிஸ்டம்ஸ். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை." data-en="&copy; 2026 Thamizhan Energy Systems. All Rights Reserved.">&copy; 2026 தமிழன் எனர்ஜி சிஸ்டம்ஸ். அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.</p>
-    </footer>
+<section id="specs">
+  <div class="wrap">
+    <h2><span class="ta">Water Level Controller விவரங்கள்</span><span class="en">Water Level Controller specifications</span></h2>
+    <img class="pic" src="3.png" alt="Water Level Controller specifications">
+  </div>
+</section>
 
-    <script>
-        function toggleSidebar() {
-            document.getElementById('sidebarMenu').classList.toggle('active');
-            document.getElementById('overlay').classList.toggle('active');
-        }
+<section>
+  <div class="wrap">
+    <h2><span class="ta">எங்கள் இலக்கு: EV பைக்</span><span class="en">Our goal: an EV bike</span></h2>
+    <p><span class="ta">எலக்ட்ரானிக்ஸ் மற்றும் LFP பேட்டரி தொழில்நுட்பத்தில் படிப்படியாக வளர்ந்து, எதிர்காலத்தில் சொந்த EV பைக் தயாரிப்பதே எங்கள் கனவு.</span><span class="en">We are building step by step in electronics and LFP battery technology, with the aim of making our own EV bike one day.</span></p>
+  </div>
+</section>
 
-        // Image Slider Script (Slides every 3 seconds)
-        let currentSlide = 0;
-        const slides = document.querySelectorAll('.slide');
-        
-        function nextSlide() {
-            if (slides.length === 0) return;
-            slides[currentSlide].classList.remove('active');
-            currentSlide = (currentSlide + 1) % slides.length;
-            slides[currentSlide].classList.add('active');
-        }
-        
-        setInterval(nextSlide, 3000);
+<footer>
+  <div class="wrap">
+    <p><b>Thamizhi</b>, Thamizhan Energy Systems</p>
+    <p>94z KDK Complex, Venkatramanan Street, Pollachi - 642001</p>
+    <p><a href="tel:+918903008906">+91 89030 08906</a></p>
+    <p>© 2026 Thamizhan Energy Systems</p>
+  </div>
+</footer>
 
-        let currentLang = localStorage.getItem('siteLang') || 'ta';
-        function toggleLanguage() {
-            currentLang = (currentLang === 'ta') ? 'en' : 'ta';
-            localStorage.setItem('siteLang', currentLang);
-            applyLanguage();
-        }
-
-        function applyLanguage() {
-            if (currentLang === 'en') {
-                document.getElementById('langSidebarBtn').innerText = 'தமிழ்';
-                document.getElementById('htmlRoot').setAttribute('lang', 'en');
-            } else {
-                document.getElementById('langSidebarBtn').innerText = 'English';
-                document.getElementById('htmlRoot').setAttribute('lang', 'ta');
-            }
-
-            const elements = document.querySelectorAll('[data-ta]');
-            elements.forEach(el => {
-                if (currentLang === 'en') {
-                    if(el.getAttribute('data-en')) el.innerText = el.getAttribute('data-en');
-                } else {
-                    if(el.getAttribute('data-ta')) el.innerText = el.getAttribute('data-ta');
-                }
-            });
-        }
-
-        document.addEventListener("DOMContentLoaded", function() {
-            applyLanguage();
-        });
-    </script>
-
+<script>
+var root=document.documentElement,langBtn=document.getElementById('langBtn'),menuBtn=document.getElementById('menuBtn'),menu=document.getElementById('menu');
+function setLang(l){
+  root.lang=l;
+  langBtn.textContent=l==='ta'?'English':'தமிழ்';
+  try{localStorage.setItem('siteLang',l)}catch(e){}
+}
+var saved='ta';
+try{saved=localStorage.getItem('siteLang')||'ta'}catch(e){}
+setLang(saved);
+langBtn.onclick=function(){setLang(root.lang==='ta'?'en':'ta')};
+menuBtn.onclick=function(){menuBtn.setAttribute('aria-expanded',menu.classList.toggle('open'))};
+var n=0;
+setInterval(function(){
+  var s=document.querySelectorAll('.slider img');
+  if(!s.length)return;
+  s.forEach(function(i){i.classList.remove('on')});
+  n=(n+1)%s.length;
+  s[n].classList.add('on');
+},3500);
+</script>
 </body>
 </html>
