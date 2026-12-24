@@ -1,725 +1,279 @@
 <!DOCTYPE html>
-<html lang="ta" id="htmlRoot">
+<html lang="ta">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AWLCW 1.0 Enterprise IoT Dashboard</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-primary: #0b131b;
-            --bg-secondary: #121e2b;
-            --bg-card: #182838;
-            --accent-green: #00e676;
-            --accent-blue: #29b6f6;
-            --accent-orange: #ffa726;
-            --accent-red: #ff5252;
-            --text-main: #f5f5f5;
-            --text-muted: #90a4ae;
-            --border-color: #26384a;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-        body { background-color: var(--bg-primary); color: var(--text-main); line-height: 1.5; padding: 15px; }
-        .container { max-width: 1000px; margin: 0 auto; }
-
-        header { background: var(--bg-secondary); padding: 16px 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border: 1px solid var(--border-color); box-shadow: 0 4px 20px rgba(0,0,0,0.4); flex-wrap: wrap; gap: 15px; }
-        .logo-area h1 { font-size: 16px; color: var(--accent-green); font-weight: 700; letter-spacing: 0.3px; line-height: 1.2; }
-        .logo-area p { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
-        
-        .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .lang-btn, .home-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; transition: 0.2s; text-decoration: none; display: inline-flex; align-items: center; }
-        .lang-btn:hover, .home-btn:hover { background: var(--border-color); }
-        .user-badge { font-size: 11px; color: var(--accent-blue); background: rgba(41,182,246,0.1); padding: 6px 10px; border-radius: 20px; border: 1px solid rgba(41,182,246,0.2); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-        .card { background: var(--bg-card); padding: 22px; border-radius: 14px; margin-bottom: 20px; border: 1px solid var(--border-color); box-shadow: 0 8px 24px rgba(0,0,0,0.3); text-align: center; }
-        .card h3 { font-size: 15px; margin-bottom: 12px; color: var(--accent-green); border-bottom: 1px solid var(--border-color); padding-bottom: 8px; text-align: left; display: flex; justify-content: space-between; align-items: center; }
-        .card p { font-size: 13px; color: var(--text-muted); margin-bottom: 15px; text-align: left; }
-
-        .input-group { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 10px; }
-        .input-group select, .input-group input { padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-primary); color: var(--text-main); width: 100%; max-width: 320px; outline: none; font-size: 13px; }
-        .input-group button { background: var(--accent-green); color: var(--bg-primary); border: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; width: 100%; max-width: 320px; transition: 0.2s; }
-        .input-group button:hover { opacity: 0.9; }
-        .btn-ble { background: var(--accent-blue) !important; color: white !important; }
-        .btn-danger { background: rgba(255, 82, 82, 0.15) !important; color: var(--accent-red) !important; border: 1px solid rgba(255, 82, 82, 0.3) !important; }
-        .btn-danger:hover { background: var(--accent-red) !important; color: white !important; }
-
-        #popupModal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.75); justify-content: center; align-items: center; }
-        .modal-content { background: var(--bg-card); padding: 30px; border-radius: 14px; border: 1px solid var(--accent-green); text-align: center; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,230,118,0.3); }
-        .modal-content h3 { color: var(--accent-green); font-size: 18px; margin-bottom: 10px; text-align: center; border: none; }
-        .modal-content p { color: var(--text-main); font-size: 14px; margin-bottom: 20px; text-align: center; }
-        .modal-content button { background: var(--accent-green); color: var(--bg-primary); border: none; padding: 10px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; width: auto; }
-
-        .dashboard-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        @media(max-width: 768px) { .dashboard-grid { grid-template-columns: 1fr; } }
-
-        .tank-container { display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 15px 0; }
-        .water-tank { width: 130px; height: 190px; border: 4px solid var(--border-color); border-radius: 12px; position: relative; overflow: hidden; background: var(--bg-primary); box-shadow: inset 0 0 20px rgba(0,0,0,0.6); }
-        .water-fill { position: absolute; bottom: 0; width: 100%; background: linear-gradient(to top, #0288d1, var(--accent-blue)); transition: height 0.6s ease-in-out; }
-        .tank-label { margin-top: 14px; font-size: 14px; font-weight: 700; color: var(--accent-green); }
-
-        .status-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
-        .status-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg-primary); padding: 12px 16px; border-radius: 8px; font-size: 13px; border: 1px solid var(--border-color); }
-        .badge { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 600; }
-        .badge-online { background: rgba(0,230,118,0.15); color: var(--accent-green); border: 1px solid rgba(0,230,118,0.3); }
-        .badge-offline { background: rgba(255,82,82,0.15); color: var(--accent-red); border: 1px solid rgba(255,82,82,0.3); }
-        .badge-active { background: rgba(41,182,246,0.15); color: var(--accent-blue); border: 1px solid rgba(41,182,246,0.3); }
-        .badge-safe { background: rgba(0,230,118,0.15); color: var(--accent-green); border: 1px solid rgba(0,230,118,0.3); }
-        .badge-alert { background: rgba(255,82,82,0.15); color: var(--accent-red); border: 1px solid rgba(255,82,82,0.3); }
-
-        .control-group { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
-        .btn-control { background: var(--accent-green); color: var(--bg-primary); padding: 12px; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; text-align: center; transition: 0.2s; }
-        .btn-control:hover { opacity: 0.9; }
-        .btn-manual { background: var(--accent-orange); color: var(--bg-primary); }
-        .btn-reset { background: var(--accent-red); color: white; display: none; }
-        
-        .danger-zone { margin-top: 25px; padding-top: 15px; border-top: 1px dashed var(--border-color); display: flex; flex-direction: column; gap: 8px; }
-        
-        .timer-text { font-size: 13px; color: var(--accent-orange); text-align: center; margin-top: 10px; font-weight: 600; }
-        .btn-secondary { background: var(--border-color); color: var(--text-main); border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; width: 100%; margin-top: 8px; }
-        .btn-secondary:hover { background: #334a61; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thamizhi IoT Dashboard | AWLCW 1.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Mukta+Malar:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b2a3b;--blue:#1277a8;--green:#1f8a5b;--sun:#f2b705;--red:#c62828;--bg:#f4f8fa;--line:#d8e4ea;--mute:#546b78}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Mukta Malar',sans-serif}
+body{background:var(--bg);color:var(--ink);line-height:1.5}
+.hide{display:none!important}
+header{background:var(--ink);color:#fff;padding:12px 16px;display:flex;gap:8px;align-items:center}
+header div{flex:1;line-height:1.2}header b{font-size:21px;display:block}header small{color:#cfe3ee}
+header a,header button{color:#fff;background:none;border:1px solid #ffffff66;border-radius:6px;padding:4px 10px;font-size:14px;text-decoration:none;cursor:pointer}
+main{max-width:900px;margin:auto;padding:16px}
+#userInfo{font-size:13px;color:var(--mute);text-align:right;margin-bottom:8px;overflow-wrap:anywhere}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+h2{font-size:20px;margin-bottom:10px}
+p{margin-bottom:12px;color:var(--mute)}
+input,select,.btn{width:100%;padding:12px;border-radius:8px;font-size:16px;margin-top:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.blue{background:var(--blue);border-color:var(--blue)}
+.btn.plain{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn.danger{background:#fff;color:var(--red);border-color:var(--red)}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.tank{width:150px;height:210px;margin:8px auto 14px;border:4px solid var(--ink);border-top:0;border-radius:0 0 18px 18px;position:relative;overflow:hidden;background:#e9f2f6}
+#waterFill{position:absolute;bottom:0;width:100%;height:0;background:var(--blue);transition:height .6s}
+.center{text-align:center;font-weight:700;min-height:1.5em}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.badge{font-weight:700;font-size:14px;padding:2px 12px;border-radius:20px;background:#eceff1;color:var(--mute);text-align:right}
+.badge.good{background:#e3f4ec;color:var(--green)}.badge.info{background:#e2eff8;color:var(--blue)}.badge.bad{background:#fdecec;color:var(--red)}
+#modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}
+#modal .card{max-width:360px;width:100%;text-align:center}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+</style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <div class="logo-area">
-                <h1 id="tMainHeading">Tamilan Energy Systems</h1>
-                <p id="tSubHeading">AWLCW 1.0 Enterprise Cloud</p>
-            </div>
-            <div class="header-actions">
-                <a href="https://thamizhanes.online" class="home-btn" id="tHomeBtn">🏠 Home</a>
-                <button class="lang-btn" onclick="toggleLanguage()" id="langToggleBtn">English</button>
-                <span class="user-badge" id="userInfo">Guest</span>
-            </div>
-        </header>
+<header>
+  <div><b>Thamizhi</b><small>AWLCW 1.0 IoT Dashboard</small></div>
+  <a href="index.html" data-t="home"></a>
+  <button id="langBtn" onclick="toggleLanguage()"></button>
+</header>
+<main>
+  <div id="userInfo"></div>
+  <div id="modal" class="hide"><div class="card"><h2 id="modalTitle"></h2><p id="modalMsg"></p><button class="btn hide" id="modalBtn" onclick="closeModal()">OK</button></div></div>
 
-        <div id="popupModal">
-            <div class="modal-content">
-                <h3 id="modalTitle">Status</h3>
-                <p id="modalMsg">Processing...</p>
-                <button id="modalBtn" onclick="closeModal()" style="display:none;">OK</button>
-            </div>
-        </div>
+  <div class="card" id="authCard">
+    <h2 data-t="authTitle"></h2><p data-t="authDesc"></p>
+    <button class="btn" onclick="loginWithGoogle()" data-t="google"></button>
+    <p id="authStatus"></p>
+  </div>
 
-        <div class="card" id="authCard">
-            <h3 id="tAuthTitle">Enterprise Secure Login</h3>
-            <p id="tAuthDesc">Access your automated water management infrastructure via Google Account.</p>
-            <button class="btn-google" onclick="loginWithGoogle()" style="background:#fff; color:#333; border:none; padding:12px 24px; border-radius:8px; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:10px; box-shadow:0 4px 12px rgba(0,0,0,0.2);">
-                <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-                <span id="tGoogleBtn">Sign in with Google</span>
-            </button>
-            <p id="authStatus" style="font-size:12px; color:var(--accent-orange); margin-top: 15px;"></p>
-        </div>
+  <div class="card hide" id="selectorCard">
+    <h2 data-t="myDevices"></h2>
+    <select id="deviceSelect"></select>
+    <button class="btn" onclick="selectDevice()" data-t="open"></button>
+    <button class="btn blue" onclick="show('pairingCard')" data-t="add"></button>
+    <button class="btn plain" onclick="logout()" data-t="logout"></button>
+  </div>
 
-        <div class="card" id="selectorCard" style="display:none;">
-            <h3 id="tSelTitle">Device Fleet Management</h3>
-            <p id="tSelDesc">Select an active controller instance or provision a new ESP32 unit.</p>
-            <div class="input-group">
-                <select id="deviceSelect">
-                    <option value="" id="tSelDefault">-- Select Active Controller --</option>
-                </select>
-                <button onclick="selectExistingDevice()" id="tOpenDash">Open Dashboard</button>
-                <button class="btn-ble" onclick="showPairingScreen()" id="tAddDev">+ Provision New Device</button>
-                <button class="btn-secondary" onclick="userLogout()" id="tLogout1">Sign Out</button>
-            </div>
-        </div>
-
-        <div class="card" id="pairingCard" style="display:none;">
-            <h3 id="tPairTitle">BLE Provisioning & Integration</h3>
-            <p id="tPairDesc">Scan via Bluetooth Low Energy to bind your physical hardware controller.</p>
-            <div class="input-group">
-                <input type="text" id="targetDeviceId" placeholder="Enter Serial Number / ID (e.g., 1001)">
-                <button class="btn-ble" onclick="searchAndConnectBLE()" id="tScanBle">🔍 Scan & Connect BLE</button>
-            </div>
-            <p id="bleStatus" style="font-size:13px; color:var(--accent-orange); margin: 10px 0;"></p>
-
-            <div id="wifiForm" style="display:none; margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-                <p id="tWifiLabel" style="color: var(--accent-green); margin-bottom: 10px; font-weight: 600;">Select Local Wi-Fi Network:</p>
-                <div class="input-group">
-                    <select id="wifiSsidSelect">
-                        <option value="" id="tWifiDefault">-- Scanning Available Networks --</option>
-                    </select>
-                    <input type="password" id="wifiPass" placeholder="Wi-Fi Password">
-                    <button onclick="sendWiFiToESP32()" id="tConnectWifi">Configure & Link Network</button>
-                </div>
-            </div>
-            <br>
-            <button class="btn-secondary" onclick="backToSelector()" id="tBackBtn">← Back to Fleet List</button>
-        </div>
-
-        <div id="dashboardContent" style="display:none;">
-            <div class="dashboard-grid">
-                <div class="card">
-                    <h3 id="tTankTitle">Hydro Tank Status (<span id="activeDeviceTitle">1001</span>)</h3>
-                    <div class="tank-container">
-                        <div class="water-tank">
-                            <div class="water-fill" id="waterFill" style="height: 15%;"></div>
-                        </div>
-                        <div class="tank-label" id="tankLevelText">Status: Analyzing...</div>
-                        <div class="timer-text" id="timerDisplay"></div>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <h3 id="tCtrlTitle">Controller Operations</h3>
-                    <ul class="status-list">
-                        <li class="status-item">
-                            <span id="tDevStatusLabel">Device Status:</span>
-                            <span class="badge badge-offline" id="deviceOnlineStatus">Offline</span>
-                        </li>
-                        <li class="status-item">
-                            <span id="tModeLabel">Operating Mode:</span>
-                            <span class="badge badge-active" id="modeStatus">Auto Mode</span>
-                        </li>
-                        <li class="status-item">
-                            <span id="tMotorLabel">Motor Actuator:</span>
-                            <span class="badge badge-offline" id="motorStatusBadge">OFF</span>
-                        </li>
-                        <li class="status-item">
-                            <span id="tDryLabel">Dry Run Protection:</span>
-                            <span class="badge badge-safe" id="dryRunStatus">Safe</span>
-                        </li>
-                    </ul>
-
-                    <div class="control-group">
-                        <button class="btn-control" id="modeBtn" onclick="toggleMode()">Switch to Manual Mode</button>
-                        <button class="btn-control btn-manual" id="motorBtn" onclick="toggleMotor()" disabled>Actuate Motor (Manual)</button>
-                        <button class="btn-control btn-reset" id="resetBtn" onclick="resetDryRun()">Reset Dry Run Trip</button>
-                    </div>
-
-                    <div class="danger-zone">
-                        <button class="btn-control btn-danger" onclick="deleteCurrentDevice()" id="tDelDev">🗑️ Unbind / Delete Device</button>
-                    </div>
-
-                    <button class="btn-secondary" onclick="backToSelector()" id="tSwitchDev">← Switch Controller Instance</button>
-                    <button class="btn-secondary" onclick="userLogout()" style="background:#b71c1c;" id="tLogout2">Sign Out</button>
-                </div>
-            </div>
-        </div>
+  <div class="card hide" id="pairingCard">
+    <h2 data-t="add"></h2><p data-t="pairDesc"></p>
+    <input id="targetId" placeholder="Device ID (1001)">
+    <button class="btn blue" onclick="connectBLE()" data-t="scan"></button>
+    <p id="bleStatus"></p>
+    <div id="wifiForm" class="hide">
+      <select id="ssid"></select>
+      <input type="password" id="wifiPass" placeholder="Wi-Fi Password">
+      <button class="btn" onclick="sendWiFi()" data-t="connect"></button>
     </div>
+    <button class="btn plain" onclick="backToList()" data-t="back"></button>
+  </div>
 
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+  <div id="dashboard" class="hide">
+    <div class="grid">
+      <div class="card">
+        <h2><span data-t="tank"></span> (<span id="devTitle"></span>)</h2>
+        <div class="tank"><div id="waterFill"></div></div>
+        <div class="center" id="levelText"></div>
+        <div class="center" id="timer"></div>
+      </div>
+      <div class="card">
+        <h2 data-t="control"></h2>
+        <div class="row"><span data-t="device"></span><span class="badge" id="online"></span></div>
+        <div class="row"><span data-t="mode"></span><span class="badge" id="mode"></span></div>
+        <div class="row"><span data-t="motor"></span><span class="badge" id="motor"></span></div>
+        <div class="row"><span data-t="dry"></span><span class="badge" id="dry"></span></div>
+        <button class="btn" id="modeBtn" onclick="toggleMode()"></button>
+        <button class="btn blue" id="motorBtn" onclick="toggleMotor()"></button>
+        <button class="btn danger hide" id="resetBtn" onclick="resetDryRun()" data-t="reset"></button>
+      </div>
+    </div>
+    <button class="btn plain" onclick="backToList()" data-t="back"></button>
+    <button class="btn danger" onclick="deleteDevice()" data-t="del"></button>
+    <button class="btn plain" onclick="logout()" data-t="logout"></button>
+  </div>
+</main>
 
-    <script>
-        const firebaseConfig = {
-            apiKey: "AIzaSyAJwgnJhXAiqNGpnaN0vWOevBcofYR9uxE",
-            authDomain: "thamizhan-energy-systems.firebaseapp.com",
-            databaseURL: "https://thamizhan-energy-systems-default-rtdb.asia-southeast1.firebasedatabase.app",
-            projectId: "thamizhan-energy-systems",
-            storageBucket: "thamizhan-energy-systems.appspot.com",
-            messagingSenderId: "727924977035",
-            appId: "1:727924977035:web:ab34a19d7bd3a65976538e",
-            measurementId: "G-0MP2C3NZWK"
-        };
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyAJwgnJhXAiqNGpnaN0vWOevBcofYR9uxE",
+  authDomain:"thamizhan-energy-systems.firebaseapp.com",
+  databaseURL:"https://thamizhan-energy-systems-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"thamizhan-energy-systems",
+  storageBucket:"thamizhan-energy-systems.appspot.com",
+  messagingSenderId:"727924977035",
+  appId:"1:727924977035:web:ab34a19d7bd3a65976538e",
+  measurementId:"G-0MP2C3NZWK"
+});
+const db=firebase.database(), auth=firebase.auth(), $=id=>document.getElementById(id);
 
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-        const auth = firebase.auth();
+const T={
+home:['முகப்பு','Home'],authTitle:['உள்நுழைவு','Sign in'],authDesc:['உங்கள் Google கணக்கு மூலம் உள்நுழையவும்','Use your Google account'],google:['Google மூலம் உள்நுழைக','Sign in with Google'],
+myDevices:['என் சாதனங்கள்','My devices'],pick:['-- சாதனத்தைத் தேர்ந்தெடுக்கவும் --','-- Select a device --'],open:['சாதனத்தைத் திற','Open device'],add:['புதிய சாதனம் சேர்','Add new device'],logout:['வெளியேறு','Sign out'],
+pairDesc:['Bluetooth மூலம் சாதனத்தை இணைக்கவும்','Connect the device over Bluetooth'],scan:['Bluetooth-ல் தேடு','Scan Bluetooth'],connect:['Wi-Fi இணைக்கவும்','Connect Wi-Fi'],pickWifi:['-- Wi-Fi தேர்வு --','-- Select Wi-Fi --'],back:['பின் செல்ல','Back'],
+tank:['நீர் மட்டம்','Water level'],control:['நிலை & கட்டுப்பாடு','Status and control'],device:['சாதனம்','Device'],mode:['இயக்க முறை','Mode'],motor:['மோட்டார்','Motor'],dry:['ட்ரை ரன் பாதுகாப்பு','Dry run protection'],
+reset:['ட்ரை ரன் ரீசெட்','Reset dry run'],del:['இந்த சாதனத்தை நீக்கு','Delete this device'],
+full:['நிறைந்துள்ளது','Full'],mid:['நடுத்தரம்','Medium'],low:['குறைவு','Low'],auto:['Auto','Auto'],manual:['Manual','Manual'],toManual:['Manual-க்கு மாற்று','Switch to Manual'],toAuto:['Auto-க்கு மாற்று','Switch to Auto'],
+on:['இயங்குகிறது','Running'],off:['நிறுத்தம்','Stopped'],start:['மோட்டாரை ON செய்','Turn motor on'],stop:['மோட்டாரை OFF செய்','Turn motor off'],safe:['பாதுகாப்பு','Safe'],trip:['தண்ணீர் வரவில்லை','Dry run trip'],
+onl:['Online','Online'],offl:['Offline','Offline'],noData:['தகவல் இல்லை','No data'],midSafe:['Mid அளவை எட்டியது','Mid level reached'],dryTimer:['ட்ரை ரன் டைமர் (விநாடி): ','Dry run timer (s): '],
+scanning:['Wi-Fi தேடுகிறது...','Scanning Wi-Fi...'],sending:['Wi-Fi விவரம் அனுப்பப்படுகிறது...','Sending Wi-Fi details...'],sent:['அனுப்பப்பட்டது. சாதனம் Online ஆகிறதா என்று பாருங்கள்.','Sent. Check that the device comes Online.'],
+needDev:['சாதனத்தைத் தேர்ந்தெடுக்கவும்','Select a device'],needId:['Device ID உள்ளிடவும்','Enter the Device ID'],needWifi:['Wi-Fi பெயரும் password-ம் தேவை','Wi-Fi name and password required'],fail:['தோல்வி: ','Failed: '],
+confirmDel:['இந்த சாதனத்தை நீக்கவா?','Delete this device?'],inAuto:['Auto mode-ல் உள்ளது','Device is in Auto mode'],tankFull:['தொட்டி நிறைந்துள்ளது','Tank is full']
+};
+let lang='ta';
+try{lang=localStorage.getItem('siteLang')||'ta'}catch(e){}
+const t=k=>T[k][lang==='ta'?0:1];
+let ble,dbRef,data=null,activeId='',scanTimer;
+let autoMode=1,motorState=0,highSensor=1;
 
-        let bleCharacteristic;
-        let currentAutoMode = 1;
-        let currentMotorState = 0;
-        let currentHighSensor = 1;
-        let activeDeviceId = "";
-        let dbRef = null;
-        let currentLang = 'ta';
+function render(){
+  document.documentElement.lang=lang;
+  $('langBtn').textContent=lang==='ta'?'English':'தமிழ்';
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  [['deviceSelect','pick'],['ssid','pickWifi']].forEach(([id,k])=>{
+    const s=$(id); if(!s.options.length)s.add(new Option('','')); s.options[0].text=t(k);
+  });
+  renderDevice();
+}
+function toggleLanguage(){
+  lang=lang==='ta'?'en':'ta';
+  try{localStorage.setItem('siteLang',lang)}catch(e){}
+  render();
+}
+function badge(id,key,cls){$(id).textContent=t(key);$(id).className='badge '+cls}
+function renderDevice(){
+  const d=data||{};
+  const online=Date.now()-(d.lastSeen||0)<25000;
+  badge('online',online?'onl':'offl',online?'good':'bad');
+  highSensor=Number(d.highSensor??1);
+  const midSensor=Number(d.midSensor??1);
+  autoMode=Number(d.autoMode??1);
+  motorState=Number(d.motorStatus??0);
+  const dry=Number(d.dryRun)===1;
+  const level=!data?['0%','noData']:highSensor===0?['100%','full']:midSensor===0?['60%','mid']:['15%','low'];
+  $('waterFill').style.height=level[0];
+  $('levelText').textContent=t(level[1]);
+  badge('mode',autoMode===1?'auto':'manual','info');
+  badge('motor',motorState===1?'on':'off',motorState===1?'good':'');
+  badge('dry',dry?'trip':'safe',dry?'bad':'good');
+  $('modeBtn').textContent=t(autoMode===1?'toManual':'toAuto');
+  $('motorBtn').textContent=t(motorState===1?'stop':'start');
+  $('modeBtn').disabled=!data;
+  $('motorBtn').disabled=!data||autoMode===1;
+  $('resetBtn').classList.toggle('hide',!dry);
+  $('timer').textContent=dry||motorState!==1?'':midSensor===0?t('midSafe'):t('dryTimer')+Math.max(0,60-Math.floor((d.elapsedTime||0)/1000));
+}
+setInterval(()=>{if(activeId)renderDevice()},5000);
 
-        const translations = {
-            ta: {
-                mainHeading: "Tamilan Energy Systems",
-                subHeading: "AWLCW 1.0 Enterprise Cloud",
-                homeBtn: "🏠 முகப்பு",
-                authTitle: "Enterprise Secure Login",
-                authDesc: "உங்களது ஜிமெயில் கணக்கு மூலம் பாதுகாப்பாக உள்நுழையவும்",
-                googleBtn: "Sign in with Google",
-                selTitle: "Device Fleet Management",
-                selDesc: "உங்கள் சாதனத்தைத் தேர்ந்தெடுக்கவும் அல்லது புதிய சாதனத்தை இணைக்கவும்",
-                selDefault: "-- சாதனத்தைத் தேர்ந்தெடுக்கவும் --",
-                openDash: "சாதனத்தைத் திற (Open Dashboard)",
-                addDev: "+ புதிய சாதனத்தை இணைக்கவும் (Provision)",
-                logout1: "வெளியேறு (Sign Out)",
-                pairTitle: "BLE Provisioning & Integration",
-                pairDesc: "ப்ளூடூத் மூலம் உங்கள் ESP32 சாதனத்தைத் தேடி இணைக்கவும்",
-                scanBle: "🔍 ESP32-ஐத் தேடி இணைக்கவும் (Scan BLE)",
-                wifiLabel: "வீட்டு வைஃபை நெட்வொர்க்கைத் தேர்ந்தெடுக்கவும்:",
-                wifiDefault: "-- வைஃபை நெட்வொர்க்கைத் தேர்ந்தெடுக்கவும் --",
-                connectWifi: "ஹோம் வைஃபை இணைக்கவும் (Connect)",
-                backBtn: "← பின் செல்ல",
-                tankTitle: "தொட்டியின் நீர் மட்டம்",
-                tankAnalyzing: "மட்டம்: ஆய்வு செய்கிறது...",
-                ctrlTitle: "சாதன நிலை & கட்டுப்பாடுகள்",
-                devStatusLabel: "சாதன நிலை:",
-                onlineText: "Online (இணையத்தில் உள்ளது)",
-                offlineText: "Offline (இணைப்பில் இல்லை)",
-                modeLabel: "இயக்க முறை (Mode):",
-                motorLabel: "மோட்டார் நிலை:",
-                dryLabel: "ட்ரை ரன் பாதுகாப்பு:",
-                modeAuto: "Auto Mode",
-                modeManual: "Manual Mode",
-                modeSwitchManual: "மேனுவல் மோட்டுக்கு மாற்றுக",
-                modeSwitchAuto: "ஆட்டோ மோட்டுக்கு மாற்றுக",
-                motorOn: "ON (இயங்குகிறது)",
-                motorOff: "OFF (நிறுத்தப்பட்டுள்ளது)",
-                motorBtnOn: "மோட்டாரை இயக்கவும் (ON)",
-                motorBtnOff: "மோட்டாரை நிறுத்தவும் (OFF)",
-                drySafe: "Safe (பாதுகாப்பானது)",
-                dryAlert: "Dry Run Trip! (நீர் வரவில்லை)",
-                resetBtnText: "ட்ரை ரன் ரீசெட் (Reset Dry Run)",
-                delDev: "🗑️ இந்த சாதனத்தை நீக்கு (Delete Device)",
-                switchDev: "← சாதனங்கள் பட்டியல் (Switch Device)",
-                logout2: "வெளியேறு (Logout)",
-                scanningTitle: "Wi-Fi Scanning",
-                connectingTitle: "Wi-Fi Connecting",
-                successTitle: "Success",
-                successMsg: "Device Connected Successfully to your Wi-Fi!"
-            },
-            en: {
-                mainHeading: "Tamilan Energy Systems",
-                subHeading: "AWLCW 1.0 Enterprise Cloud",
-                homeBtn: "🏠 Home",
-                authTitle: "Enterprise Secure Login",
-                authDesc: "Access your automated water management infrastructure securely via Google.",
-                googleBtn: "Sign in with Google",
-                selTitle: "Device Fleet Management",
-                selDesc: "Select an active controller instance or provision a new ESP32 unit.",
-                selDefault: "-- Select Active Controller --",
-                openDash: "Open Dashboard",
-                addDev: "+ Provision New Device",
-                logout1: "Sign Out",
-                pairTitle: "BLE Provisioning & Integration",
-                pairDesc: "Scan via Bluetooth Low Energy to bind your physical hardware controller.",
-                scanBle: "🔍 Scan & Connect BLE",
-                wifiLabel: "Select Local Wi-Fi Network:",
-                wifiDefault: "-- Scanning Available Networks --",
-                connectWifi: "Configure & Link Network",
-                backBtn: "← Back to Fleet List",
-                tankTitle: "Hydro Tank Status",
-                tankAnalyzing: "Status: Analyzing...",
-                ctrlTitle: "Controller Operations",
-                devStatusLabel: "Device Status:",
-                onlineText: "Online",
-                offlineText: "Offline",
-                modeLabel: "Operating Mode:",
-                motorLabel: "Motor Actuator:",
-                dryLabel: "Dry Run Protection:",
-                modeAuto: "Auto Mode",
-                modeManual: "Manual Mode",
-                modeSwitchManual: "Switch to Manual Mode",
-                modeSwitchAuto: "Switch to Auto Mode",
-                motorOn: "ON (Running)",
-                motorOff: "OFF (Stopped)",
-                motorBtnOn: "Actuate Motor (ON)",
-                motorBtnOff: "Stop Motor (OFF)",
-                drySafe: "Safe",
-                dryAlert: "Dry Run Trip Detected!",
-                resetBtnText: "Reset Dry Run Trip",
-                delDev: "🗑️ Unbind / Delete Device",
-                switchDev: "← Switch Controller Instance",
-                logout2: "Sign Out",
-                scanningTitle: "Wi-Fi Scanning",
-                connectingTitle: "Wi-Fi Connecting",
-                successTitle: "Success",
-                successMsg: "Device Connected Successfully to your Wi-Fi!"
-            }
-        };
+function show(id){['authCard','selectorCard','pairingCard','dashboard'].forEach(x=>$(x).classList.toggle('hide',x!==id))}
 
-        function toggleLanguage() {
-            currentLang = currentLang === 'ta' ? 'en' : 'ta';
-            document.getElementById('langToggleBtn').innerText = currentLang === 'ta' ? 'English' : 'தமிழ்';
-            document.getElementById('htmlRoot').setAttribute('lang', currentLang);
-            updateUIStrings();
-        }
+function loginWithGoogle(){
+  auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>$('authStatus').textContent=t('fail')+e.message);
+}
+auth.onAuthStateChanged(user=>{
+  $('userInfo').textContent=user?user.email:'';
+  if(user)loadDevices(user.uid);else show('authCard');
+});
+function loadDevices(uid){
+  db.ref('users/'+uid+'/devices').once('value').then(snap=>{
+    const s=$('deviceSelect');
+    s.length=1;
+    snap.forEach(c=>{s.add(new Option('Controller ID: '+c.key,c.key))});
+    show('selectorCard');
+  }).catch(e=>alert(t('fail')+e.message));
+}
+function stopListening(){if(dbRef)dbRef.off();dbRef=null;activeId='';data=null}
+function backToList(){stopListening();if(auth.currentUser)loadDevices(auth.currentUser.uid)}
+function logout(){stopListening();auth.signOut().then(()=>location.reload())}
+function selectDevice(){
+  const id=$('deviceSelect').value;
+  if(!id)return alert(t('needDev'));
+  stopListening();
+  activeId=id;
+  $('devTitle').textContent=id;
+  show('dashboard');
+  renderDevice();
+  dbRef=db.ref('devices/'+id);
+  dbRef.on('value',s=>{data=s.val();renderDevice()},e=>alert(t('fail')+e.message));
+}
 
-        function updateUIStrings() {
-            let t = translations[currentLang];
-            document.getElementById('tMainHeading').innerText = t.mainHeading;
-            document.getElementById('tSubHeading').innerText = t.subHeading;
-            document.getElementById('tHomeBtn').innerText = t.homeBtn;
-            document.getElementById('tAuthTitle').innerText = t.authTitle;
-            document.getElementById('tAuthDesc').innerText = t.authDesc;
-            document.getElementById('tGoogleBtn').innerText = t.googleBtn;
-            document.getElementById('tSelTitle').innerText = t.selTitle;
-            document.getElementById('tSelDesc').innerText = t.selDesc;
-            document.getElementById('tSelDefault').innerText = t.selDefault;
-            document.getElementById('tOpenDash').innerText = t.openDash;
-            document.getElementById('tAddDev').innerText = t.addDev;
-            document.getElementById('tLogout1').innerText = t.logout1;
-            document.getElementById('tPairTitle').innerText = t.pairTitle;
-            document.getElementById('tPairDesc').innerText = t.pairDesc;
-            document.getElementById('tScanBle').innerText = t.scanBle;
-            document.getElementById('tWifiLabel').innerText = t.wifiLabel;
-            document.getElementById('tWifiDefault').innerText = t.wifiDefault;
-            document.getElementById('tConnectWifi').innerText = t.connectWifi;
-            document.getElementById('tBackBtn').innerText = t.backBtn;
-            document.getElementById('tTankTitle').innerHTML = (currentLang === 'ta' ? 'தொட்டியின் நீர் மட்டம் (' : 'Hydro Tank Status (') + `<span id="activeDeviceTitle">${activeDeviceId || '1001'}</span>)`;
-            document.getElementById('tCtrlTitle').innerText = t.ctrlTitle;
-            document.getElementById('tDevStatusLabel').innerText = t.devStatusLabel;
-            document.getElementById('tModeLabel').innerText = t.modeLabel;
-            document.getElementById('tMotorLabel').innerText = t.motorLabel;
-            document.getElementById('tDryLabel').innerText = t.dryLabel;
-            document.getElementById('tDelDev').innerText = t.delDev;
-            document.getElementById('tSwitchDev').innerText = t.switchDev;
-            document.getElementById('tLogout2').innerText = t.logout2;
-            document.getElementById('modalTitle').innerText = t.successTitle;
-            document.getElementById('modalMsg').innerText = t.successMsg;
-
-            if(currentAutoMode === 1) {
-                document.getElementById('modeStatus').innerText = t.modeAuto;
-                document.getElementById('modeBtn').innerText = t.modeSwitchManual;
-            } else {
-                document.getElementById('modeStatus').innerText = t.modeManual;
-                document.getElementById('modeBtn').innerText = t.modeSwitchAuto;
-            }
-
-            if(currentMotorState === 1) {
-                document.getElementById('motorStatusBadge').innerText = t.motorOn;
-                document.getElementById('motorBtn').innerText = t.motorBtnOff;
-            } else {
-                document.getElementById('motorStatusBadge').innerText = t.motorOff;
-                document.getElementById('motorBtn').innerText = t.motorBtnOn;
-            }
-        }
-
-        const SERVICE_UUID = 0x180F;
-        const CHARACTERISTIC_UUID = 0x2A19;
-        let isSuccessModal = false;
-
-        function loginWithGoogle() {
-            const provider = new firebase.auth.GoogleAuthProvider();
-            auth.signInWithRedirect(provider).catch((error) => {
-                document.getElementById('authStatus').innerText = "Error: " + error.message;
-            });
-        }
-
-        auth.getRedirectResult().catch((error) => {
-            console.error("Redirect login error:", error.message);
-        });
-
-        auth.onAuthStateChanged((user) => {
-            if (user) {
-                document.getElementById('authCard').style.display = 'none';
-                document.getElementById('userInfo').innerText = user.email;
-                loadUserDevices(user.uid);
-            } else {
-                document.getElementById('authCard').style.display = 'block';
-                document.getElementById('selectorCard').style.display = 'none';
-                document.getElementById('pairingCard').style.display = 'none';
-                document.getElementById('dashboardContent').style.display = 'none';
-                document.getElementById('userInfo').innerText = "Guest";
-            }
-        });
-
-        function loadUserDevices(uid) {
-            database.ref('users/' + uid + '/devices').on('value', (snapshot) => {
-                let select = document.getElementById('deviceSelect');
-                select.innerHTML = `<option value="" id="tSelDefault">${translations[currentLang].selDefault}</option>`;
-                
-                if (snapshot.exists()) {
-                    snapshot.forEach((childSnapshot) => {
-                        let devId = childSnapshot.key;
-                        let opt = document.createElement('option');
-                        opt.value = devId;
-                        opt.innerText = "Controller Unit ID: " + devId;
-                        select.appendChild(opt);
-                    });
-                }
-                document.getElementById('selectorCard').style.display = 'block';
-                document.getElementById('pairingCard').style.display = 'none';
-                document.getElementById('dashboardContent').style.display = 'none';
-            });
-        }
-
-        function showPairingScreen() {
-            document.getElementById('selectorCard').style.display = 'none';
-            document.getElementById('pairingCard').style.display = 'block';
-        }
-
-        function backToSelector() {
-            if (dbRef) dbRef.off();
-            let user = auth.currentUser;
-            if (user) loadUserDevices(user.uid);
-        }
-
-        function selectExistingDevice() {
-            let selectElement = document.getElementById('deviceSelect');
-            let devId = selectElement.value;
-            
-            if (!devId || devId.trim() === "") { 
-                alert(currentLang === 'ta' ? "தயவுசெய்து சரியான சாதனத்தைத் தேர்ந்தெடுக்கவும்." : "Please select a valid controller instance."); 
-                return; 
-            }
-            
-            activeDeviceId = devId.trim();
-            document.getElementById('selectorCard').style.display = 'none';
-            document.getElementById('dashboardContent').style.display = 'block';
-            document.getElementById('activeDeviceTitle').innerText = activeDeviceId;
-            updateUIStrings();
-            initFirebaseListener();
-        }
-
-        function userLogout() {
-            auth.signOut().then(() => { location.reload(); });
-        }
-
-        async function searchAndConnectBLE() {
-            let targetId = document.getElementById('targetDeviceId').value.trim();
-            let statusText = document.getElementById('bleStatus');
-
-            if (!targetId) { alert(currentLang === 'ta' ? "Device ID-ஐ உள்ளிடவும்." : "Please enter Device ID."); return; }
-
-            try {
-                let t = translations[currentLang];
-                let seconds = 0;
-                
-                isSuccessModal = false;
-                document.getElementById('modalTitle').innerText = t.scanningTitle;
-                document.getElementById('modalMsg').innerText = (currentLang === 'ta' ? "⏳ வைஃபை நெட்வொர்க்குகள் ஸ்கேன் செய்யப்படுகிறது... (" : "⏳ Scanning Wi-Fi Networks... (") + seconds + "s)";
-                document.getElementById('modalBtn').style.display = 'none';
-                document.getElementById('popupModal').style.display = 'flex';
-
-                let scanTimer = setInterval(() => {
-                    seconds++;
-                    document.getElementById('modalMsg').innerText = (currentLang === 'ta' ? "⏳ வைஃபை நெட்வொர்க்குகள் ஸ்கேன் செய்யப்படுகிறது... (" : "⏳ Scanning Wi-Fi Networks... (") + seconds + "s)";
-                }, 1000);
-
-                const device = await navigator.bluetooth.requestDevice({
-                    filters: [{ name: 'TES-AWLCW-' + targetId }, { name: 'TES-AWLCW-1001' }],
-                    optionalServices: [SERVICE_UUID]
-                });
-
-                const server = await device.gatt.connect();
-                const service = await server.getPrimaryService(SERVICE_UUID);
-                bleCharacteristic = await service.getCharacteristic(CHARACTERISTIC_UUID);
-
-                await bleCharacteristic.startNotifications();
-                
-                bleCharacteristic.addEventListener('characteristicvaluechanged', (event) => {
-                    clearInterval(scanTimer);
-                    document.getElementById('popupModal').style.display = 'none';
-
-                    let decoder = new TextDecoder('utf-8');
-                    let wifiString = decoder.decode(event.target.value);
-                    let networks = wifiString.split(',');
-
-                    let wifiSelect = document.getElementById('wifiSsidSelect');
-                    wifiSelect.innerHTML = `<option value="">${translations[currentLang].wifiDefault}</option>`;
-                    
-                    networks.forEach(ssid => {
-                        if(ssid.trim() !== "") {
-                            let opt = document.createElement('option');
-                            opt.value = ssid;
-                            opt.innerText = ssid;
-                            wifiSelect.appendChild(opt);
-                        }
-                    });
-
-                    statusText.innerText = currentLang === 'ta' ? "✅ வைஃபை நெட்வொர்க்குகள் கண்டறியப்பட்டன!" : "✅ Wi-Fi Networks Found!";
-                    document.getElementById('wifiForm').style.display = 'block';
-                });
-
-                let encoder = new TextEncoder();
-                await bleCharacteristic.writeValue(encoder.encode("SCAN"));
-
-            } catch (error) {
-                document.getElementById('popupModal').style.display = 'none';
-                statusText.innerText = (currentLang === 'ta' ? "❌ இணைப்பு தோல்வியுற்றது: " : "❌ Connection Failed: ") + error.message;
-            }
-        }
-
-        async function sendWiFiToESP32() {
-            let ssid = document.getElementById('wifiSsidSelect').value;
-            let pass = document.getElementById('wifiPass').value.trim();
-            let targetId = document.getElementById('targetDeviceId').value.trim();
-            let statusText = document.getElementById('bleStatus');
-
-            if (!ssid || !pass) { alert(currentLang === 'ta' ? "வைஃபை மற்றும் பாஸ்வேர்ட் அவசியம்." : "Wi-Fi SSID and Password required."); return; }
-
-            try {
-                let dataString = ssid + ":" + pass;
-                let encoder = new TextEncoder();
-                await bleCharacteristic.writeValue(encoder.encode(dataString));
-
-                let t = translations[currentLang];
-                let connSec = 0;
-                
-                isSuccessModal = true;
-                document.getElementById('modalTitle').innerText = t.connectingTitle;
-                document.getElementById('modalMsg').innerText = (currentLang === 'ta' ? "⏳ வைஃபையுடன் இணைக்கப்படுகிறது... (" : "⏳ Connecting to Wi-Fi... (") + connSec + "s)";
-                document.getElementById('modalBtn').style.display = 'none';
-                document.getElementById('popupModal').style.display = 'flex';
-
-                let connTimer = setInterval(() => {
-                    connSec++;
-                    document.getElementById('modalMsg').innerText = (currentLang === 'ta' ? "⏳ வைஃபையுடன் இணைக்கப்படுகிறது... (" : "⏳ Connecting to Wi-Fi... (") + connSec + "s)";
-                }, 1000);
-                
-                let user = auth.currentUser;
-                if (user) {
-                    await database.ref('users/' + user.uid + '/devices/' + targetId).set(true);
-                    await database.ref('devices/' + targetId).update({ boundUser: user.uid });
-                }
-
-                setTimeout(() => {
-                    clearInterval(connTimer);
-                    document.getElementById('modalTitle').innerText = t.successTitle;
-                    document.getElementById('modalMsg').innerHTML = `<b style="color:var(--accent-green); font-size:15px;">${t.successMsg}</b>`;
-                    document.getElementById('modalBtn').style.display = 'inline-block';
-                }, 8000);
-
-            } catch (error) {
-                document.getElementById('popupModal').style.display = 'none';
-                statusText.innerText = (currentLang === 'ta' ? "❌ அனுப்புவதில் பிழை: " : "❌ Transmission Error: ") + error.message;
-            }
-        }
-
-        function closeModal() {
-            document.getElementById('popupModal').style.display = 'none';
-            if (isSuccessModal) {
-                document.getElementById('pairingCard').style.display = 'none';
-                let user = auth.currentUser;
-                if (user) loadUserDevices(user.uid);
-            }
-        }
-
-        function deleteCurrentDevice() {
-            if (confirm(currentLang === 'ta' ? "நிச்சயமாக இந்த சாதனத்தை உங்கள் கணக்கிலிருந்து நீக்க விரும்புகிறீர்களா?" : "Unbind and remove this controller from your account?")) {
-                let user = auth.currentUser;
-                if (user && activeDeviceId) {
-                    if (dbRef) dbRef.off();
-                    database.ref('users/' + user.uid + '/devices/' + activeDeviceId).remove();
-                    database.ref('devices/' + activeDeviceId).update({ boundUser: "", motorStatus: 0, dryRun: 0 });
-                    alert(currentLang === 'ta' ? "சாதனம் வெற்றிகரமாக நீக்கப்பட்டது!" : "Device successfully unlinked.");
-                    loadUserDevices(user.uid);
-                }
-            }
-        }
-
-        function initFirebaseListener() {
-            if (!activeDeviceId) return;
-            if (dbRef) dbRef.off();
-            dbRef = database.ref('devices/' + activeDeviceId);
-            
-            dbRef.on('value', (snapshot) => {
-                const data = snapshot.val();
-                let onlineBadge = document.getElementById('deviceOnlineStatus');
-                let t = translations[currentLang];
-
-                if (!data) {
-                    onlineBadge.innerText = t.offlineText;
-                    onlineBadge.className = "badge badge-offline";
-                    return;
-                }
-
-                let lastTime = data.lastSeen || 0;
-                let currentTime = Date.now();
-                let isOnline = (currentTime - lastTime < 25000);
-
-                if (isOnline) {
-                    onlineBadge.innerText = t.onlineText;
-                    onlineBadge.className = "badge badge-online";
-                } else {
-                    onlineBadge.innerText = t.offlineText;
-                    onlineBadge.className = "badge badge-offline";
-                }
-
-                let fillDiv = document.getElementById('waterFill');
-                let labelDiv = document.getElementById('tankLevelText');
-                let motorBadge = document.getElementById('motorStatusBadge');
-                let modeBadge = document.getElementById('modeStatus');
-                let dryRunBadge = document.getElementById('dryRunStatus');
-                let motorBtn = document.getElementById('motorBtn');
-                let modeBtn = document.getElementById('modeBtn');
-                let resetBtn = document.getElementById('resetBtn');
-                let timerDiv = document.getElementById('timerDisplay');
-
-                currentHighSensor = (data.highSensor !== undefined) ? Number(data.highSensor) : 1;
-                let midSensor = (data.midSensor !== undefined) ? Number(data.midSensor) : 1;
-
-                if (currentHighSensor === 0) {
-                    fillDiv.style.height = '100%';
-                    labelDiv.innerText = currentLang === 'ta' ? "மட்டம்: ஹை (நிறைந்துள்ளது)" : "Level: High (Full)";
-                } else if (midSensor === 0) {
-                    fillDiv.style.height = '60%';
-                    labelDiv.innerText = currentLang === 'ta' ? "மட்டம்: மிட் (நடுத்தரம்)" : "Level: Mid (Medium)";
-                } else {
-                    fillDiv.style.height = '15%';
-                    labelDiv.innerText = currentLang === 'ta' ? "மட்டம்: லோ (காலியாகிறது)" : "Level: Low (Empty)";
-                }
-
-                currentMotorState = (data.motorStatus !== undefined) ? Number(data.motorStatus) : 0;
-                if (currentMotorState === 1) {
-                    motorBadge.innerText = t.motorOn;
-                    motorBadge.className = "badge badge-online";
-                    motorBtn.innerText = t.motorBtnOff;
-                    motorBtn.style.background = "var(--accent-red)";
-                    
-                    if (midSensor === 0) {
-                        timerDiv.innerText = currentLang === 'ta' ? "Mid தொட்டது - பாதுகாப்பானது!" : "Mid Reached - Safe & Stable!";
-                    } else {
-                        let remSec = Math.max(0, 60 - Math.floor((data.elapsedTime || 0) / 1000));
-                        timerDiv.innerText = (currentLang === 'ta' ? "ட்ரை ரன் டைமர்: " : "Dry Run Timer: ") + remSec + (currentLang === 'ta' ? " விநாடிகள்" : " Secs");
-                    }
-                } else {
-                    motorBadge.innerText = t.motorOff;
-                    motorBadge.className = "badge badge-offline";
-                    motorBtn.innerText = t.motorBtnOn;
-                    motorBtn.style.background = "var(--accent-orange)";
-                    timerDiv.innerText = "";
-                }
-
-                currentAutoMode = (data.autoMode !== undefined) ? Number(data.autoMode) : 1;
-                if (currentAutoMode === 1) {
-                    modeBadge.innerText = t.modeAuto;
-                    modeBadge.className = "badge badge-active";
-                    modeBtn.innerText = t.modeSwitchManual;
-                    motorBtn.disabled = true;
-                } else {
-                    modeBadge.innerText = t.modeManual;
-                    modeBadge.className = "badge badge-alert";
-                    modeBtn.innerText = t.modeSwitchAuto;
-                    motorBtn.disabled = false;
-                }
-
-                if (data.dryRun === 1) {
-                    dryRunBadge.innerText = t.dryAlert;
-                    dryRunBadge.className = "badge badge-alert";
-                    resetBtn.style.display = "block";
-                    timerDiv.innerText = currentLang === 'ta' ? "பாதுகாப்பிற்காக மோட்டார் நிறுத்தப்பட்டது!" : "Actuator halted for dry protection!";
-                } else {
-                    dryRunBadge.innerText = t.drySafe;
-                    dryRunBadge.className = "badge badge-safe";
-                    resetBtn.style.display = "none";
-                }
-            });
-        }
-
-        function toggleMode() {
-            let newMode = currentAutoMode === 1 ? 0 : 1;
-            database.ref('devices/' + activeDeviceId).update({ autoMode: newMode });
-        }
-
-        function toggleMotor() {
-            if (currentAutoMode === 1) {
-                alert(currentLang === 'ta' ? "தற்போது ஆட்டோ மோடில் உள்ளது!" : "Controller is currently in Auto Mode!");
-                return;
-            }
-            if (currentHighSensor === 0 && currentMotorState === 0) {
-                alert(currentLang === 'ta' ? "தொட்டி நிறைந்துள்ளது! மோட்டாரை இயக்க முடியாது." : "Tank is fully saturated! Operation denied.");
-                return;
-            }
-            let newMotorState = currentMotorState === 1 ? 0 : 1;
-            database.ref('devices/' + activeDeviceId).update({ manualMotor: newMotorState });
-        }
-
-        function resetDryRun() {
-            database.ref('devices/' + activeDeviceId).update({ 
-                dryRun: 0,
-                resetTrigger: 1 
-            });
-        }
-    </script>
+function modal(msg,done){
+  $('modalTitle').textContent='Wi-Fi';
+  $('modalMsg').textContent=msg;
+  $('modalBtn').classList.toggle('hide',!done);
+  $('modal').classList.remove('hide');
+}
+function closeModal(){
+  $('modal').classList.add('hide');
+  backToList();
+}
+async function connectBLE(){
+  const id=$('targetId').value.trim();
+  if(!id)return alert(t('needId'));
+  try{
+    const device=await navigator.bluetooth.requestDevice({filters:[{name:'TES-AWLCW-'+id},{name:'TES-AWLCW-1001'}],optionalServices:[0x180F]});
+    modal(t('scanning'));
+    const server=await device.gatt.connect();
+    const service=await server.getPrimaryService(0x180F);
+    ble=await service.getCharacteristic(0x2A19);
+    await ble.startNotifications();
+    ble.addEventListener('characteristicvaluechanged',ev=>{
+      clearTimeout(scanTimer);
+      $('modal').classList.add('hide');
+      const s=$('ssid');
+      s.length=1;
+      new TextDecoder().decode(ev.target.value).split(',').filter(n=>n.trim()).forEach(n=>s.add(new Option(n,n)));
+      $('wifiForm').classList.remove('hide');
+    });
+    scanTimer=setTimeout(()=>{$('modal').classList.add('hide');$('bleStatus').textContent=t('fail')+'timeout'},30000);
+    await ble.writeValue(new TextEncoder().encode('SCAN'));
+  }catch(e){
+    clearTimeout(scanTimer);
+    $('modal').classList.add('hide');
+    $('bleStatus').textContent=t('fail')+e.message;
+  }
+}
+async function sendWiFi(){
+  const ssid=$('ssid').value, pass=$('wifiPass').value.trim(), id=$('targetId').value.trim();
+  if(!ssid||!pass||!id)return alert(t('needWifi'));
+  try{
+    await ble.writeValue(new TextEncoder().encode(ssid+':'+pass));
+    modal(t('sending'));
+    const user=auth.currentUser;
+    await db.ref('users/'+user.uid+'/devices/'+id).set(true);
+    await db.ref('devices/'+id).update({boundUser:user.uid});
+    setTimeout(()=>modal(t('sent'),true),8000);
+  }catch(e){
+    $('modal').classList.add('hide');
+    $('bleStatus').textContent=t('fail')+e.message;
+  }
+}
+async function deleteDevice(){
+  if(!activeId||!confirm(t('confirmDel')))return;
+  const uid=auth.currentUser.uid, id=activeId;
+  stopListening();
+  try{
+    await db.ref('devices/'+id).update({boundUser:'',motorStatus:0,dryRun:0});
+    await db.ref('users/'+uid+'/devices/'+id).remove();
+  }catch(e){alert(t('fail')+e.message)}
+  loadDevices(uid);
+}
+function send(values){db.ref('devices/'+activeId).update(values).catch(e=>alert(t('fail')+e.message))}
+function toggleMode(){send({autoMode:autoMode===1?0:1})}
+function toggleMotor(){
+  if(autoMode===1)return alert(t('inAuto'));
+  if(highSensor===0&&motorState===0)return alert(t('tankFull'));
+  send({manualMotor:motorState===1?0:1});
+}
+function resetDryRun(){send({dryRun:0,resetTrigger:1})}
+render();
+</script>
 </body>
 </html>
